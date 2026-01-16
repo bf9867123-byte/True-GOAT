@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TRUE GOAT — LeBron vs Jordan</title>
+
+  <style>
+    :root{
+      --bg:#05040a;
+      --panel:#0f1724;
+      --accent:#ffdd57;
+      --muted:#9aa4b2;
+      --white:#f8fafc;
+      --card-shadow: 0 8px 30px rgba(0,0,0,0.65);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Arial;background:linear-gradient(180deg,#05040a 0%, #0b1220 70%);color:var(--white)}
+    .wrap{max-width:980px;margin:28px auto;padding:20px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:16px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(90deg,var(--accent),#ff6b6b);display:flex;align-items:center;justify-content:center;color:#07121a;font-weight:800}
+    h1{margin:0;font-size:20px}
+    .muted{color:var(--muted);font-size:13px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;box-shadow:var(--card-shadow);margin-top:18px}
+    .top-row{display:flex;justify-content:space-between;align-items:center}
+    .controls{display:flex;gap:8px}
+    .btn{background:transparent;border:1px solid rgba(255,255,255,0.08);color:var(--white);padding:10px 12px;border-radius:10px;cursor:pointer}
+    .btn.primary{background:linear-gradient(90deg,var(--accent),#ff6b6b);color:#07121a;border:0}
+    .arena{display:flex;gap:18px;margin-top:18px;align-items:flex-start}
+    .player{flex:1;background:linear-gradient(180deg,rgba(255,255,255,0.02), rgba(0,0,0,0.04));padding:14px;border-radius:10px;text-align:center}
+    .avatar{width:140px;height:140px;border-radius:12px;background:linear-gradient(180deg,#111827,#0b1220);margin:0 auto;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+    .gain-badge{position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.55);padding:6px 8px;border-radius:8px;font-weight:700;color:var(--accent)}
+    .player h3{margin:8px 0 0 0}
+    .small{font-size:13px;color:var(--muted)}
+    .hud{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted)}
+    .banner{height:140px;border-radius:12px;margin-top:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,#09203f,#537895);color:rgba(255,255,255,0.12)}
+    .star-counter{font-weight:800;color:var(--accent);font-size:20px}
+    .toast{position:fixed;left:50%;transform:translateX(-50%);top:110px;background:rgba(0,0,0,0.72);padding:10px 14px;border-radius:10px;color:var(--accent);font-weight:800}
+    /* particle container */
+    #particles{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:visible;z-index:9000}
+    /* small mobile tweaks */
+    @media (max-width:720px){
+      .arena{flex-direction:column}
+      .top-row{flex-direction:column;align-items:flex-start}
+    }
+    footer{margin-top:14px;color:var(--muted);font-size:13px;text-align:center}
+    /* jump animation */
+    .jumping{animation:jump 0.75s cubic-bezier(.2,.9,.2,1)}
+    @keyframes jump{
+      0%{transform:translateY(0) rotate(0)}
+      30%{transform:translateY(-80px) rotate(15deg)}
+      65%{transform:translateY(-10px) rotate(-5deg)}
+      100%{transform:translateY(0) rotate(0)}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">GOAT</div>
+        <div>
+          <h1>TRUE GOAT</h1>
+          <div class="muted">LeBron vs Jordan — dunk duel (stylized avatars)</div>
+        </div>
+      </div>
+
+      <div style="text-align:right">
+        <div class="star-counter" id="starCounter">⭐ 0</div>
+        <div class="muted" style="font-size:12px">Stars collected</div>
+      </div>
+    </header>
+
+    <section class="card" role="application" aria-label="True Goat dunk duel">
+      <div class="top-row">
+        <div>
+          <strong>How to play</strong>
+          <div class="small muted" style="max-width:520px;margin-top:6px">
+            Players take turns dunking. Tap Dunk when it’s your player's turn. Each dunk awards stars; sometimes you get a style bonus (extra stars).
+            Use stars to brag or unlock client-side skins. Buy more stars or skins via Stripe Payment Links (replace the links below with your Payment Links later).
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn" id="buyStarsBtn">Buy Star Pack</button>
+          <button class="btn primary" id="buySkinsBtn">Buy Pro Skins</button>
+        </div>
+      </div>
+
+      <div class="arena" aria-live="polite">
+        <div class="player" id="lebronPanel">
+          <div class="avatar" id="lebronAvatar" aria-hidden="true">
+            <!-- stylized programmatic SVG avatar for 'LeBron' -->
+            <svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="avatar">
+              <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#ffb86b"/><stop offset="1" stop-color="#ff6b6b"/></linearGradient></defs>
+              <rect width="120" height="120" rx="12" fill="url(#g1)"/>
+              <g transform="translate(12,12)" fill="#07121a">
+                <circle cx="36" cy="28" r="12"/>
+                <rect x="16" y="46" width="40" height="8" rx="4"/>
+                <path d="M4 66 Q36 42 68 66 L60 86 Q36 70 12 86 Z"/>
+                <circle cx="68" cy="30" r="8" fill="#ffd07a"/>
+              </g>
+            </svg>
+          </div>
+          <h3>LeBron</h3>
+          <div class="small" id="lebronTurn">Your turn</div>
+          <div style="margin-top:12px">
+            <button class="btn primary" id="lebronDunk">Dunk</button>
+          </div>
+        </div>
+
+        <div class="player" id="mjPanel">
+          <div class="avatar" id="mjAvatar" aria-hidden="true">
+            <!-- stylized programmatic SVG avatar for 'Jordan' -->
+            <svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="avatar2">
+              <defs><linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#7ee7a6"/><stop offset="1" stop-color="#22c55e"/></linearGradient></defs>
+              <rect width="120" height="120" rx="12" fill="url(#g2)"/>
+              <g transform="translate(12,12)" fill="#031428">
+                <circle cx="84" cy="28" r="12"/>
+                <rect x="32" y="46" width="40" height="8" rx="4"/>
+                <path d="M4 66 Q36 42 68 66 L60 86 Q36 70 12 86 Z"/>
+                <circle cx="20" cy="30" r="8" fill="#c6ffd8"/>
+              </g>
+            </svg>
+          </div>
+          <h3>Jordan</h3>
+          <div class="small" id="mjTurn">Waiting...</div>
+          <div style="margin-top:12px">
+            <button class="btn primary" id="mjDunk">Dunk</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud">
+        <div class="muted">Turn: <strong id="currentTurn" style="color:var(--accent)">LeBron</strong></div>
+        <div class="muted">Tip: Time the dunk for a chance at a style bonus</div>
+      </div>
+
+      <div class="banner" id="banner">Stylized player banner — royalty-free avatars</div>
+
+      <footer>
+        Built for fun. Replace links with your Stripe Payment Links (no secret keys) when ready. Using real celebrity likeness commercially may require permission.
+      </footer>
+    </section>
+  </div>
+
+  <div id="particles" aria-hidden="true"></div>
+  <div id="toast" style="display:none" role="status" aria-live="polite"></div>
+
+  <script>
+    // Single-file TRUE GOAT: turn-based dunk duel, star rewards, simple particles, and Payment Link buttons.
+    (function () {
+      // --- Configuration: replace these with your Stripe Payment Link URLs (public) ---
+      const STRIPE_LINKS = {
+        buyStarPack: "https://buy.stripe.com/YOUR_STAR_PACK_LINK", // <-- replace
+        buyProSkins: "https://buy.stripe.com/YOUR_PRO_SKIN_LINK"   // <-- replace
+      };
+      // --- End config ---
+
+      // DOM
+      const starCounterEl = document.getElementById("starCounter");
+      const lebronDunkBtn = document.getElementById("lebronDunk");
+      const mjDunkBtn = document.getElementById("mjDunk");
+      const currentTurnEl = document.getElementById("currentTurn");
+      const lebronTurnEl = document.getElementById("lebronTurn");
+      const mjTurnEl = document.getElementById("mjTurn");
+      const lebronAvatar = document.getElementById("lebronAvatar");
+      const mjAvatar = document.getElementById("mjAvatar");
+      const particlesRoot = document.getElementById("particles");
+      const toast = document.getElementById("toast");
+      const buyStarsBtn = document.getElementById("buyStarsBtn");
+      const buySkinsBtn = document.getElementById("buySkinsBtn");
+
+      // state
+      let turn = localStorage.getItem("tg_turn") || "lebron"; // "lebron" | "mj"
+      let stars = Number(localStorage.getItem("tg_stars") || "0");
+
+      // update UI
+      function render() {
+        starCounterEl.textContent = "⭐ " + stars;
+        currentTurnEl.textContent = (turn === "lebron") ? "LeBron" : "Jordan";
+        if (turn === "lebron") {
+          lebronDunkBtn.disabled = false;
+          mjDunkBtn.disabled = true;
+          lebronTurnEl.textContent = "Your turn";
+          mjTurnEl.textContent = "Waiting...";
+        } else {
+          lebronDunkBtn.disabled = true;
+          mjDunkBtn.disabled = false;
+          lebronTurnEl.textContent = "Waiting...";
+          mjTurnEl.textContent = "Your turn";
+        }
+        localStorage.setItem("tg_turn", turn);
+        localStorage.setItem("tg_stars", String(stars));
+      }
+
+      // small helper: show toast
+      function showToast(text, ms = 1200) {
+        toast.textContent = text;
+        toast.style.display = "block";
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => {
+          toast.style.display = "none";
+        }, ms);
+      }
+
+      // particles: starburst
+      function emitStars(x = window.innerWidth/2, y = 120, count = 10) {
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement("div");
+          el.textContent = "⭐";
+          el.style.position = "fixed";
+          el.style.left = x + (Math.random()*120 - 60) + "px";
+          el.style.top = y + "px";
+          el.style.fontSize = (12 + Math.random()*22) + "px";
+          el.style.opacity = "1";
+          el.style.transform = `translateY(0) rotate(${Math.random()*360}deg)`;
+          el.style.transition = `transform ${0.9 + Math.random()}s cubic-bezier(.2,.9,.2,1), opacity 1s`;
+          particlesRoot.appendChild(el);
+          requestAnimationFrame(() => {
+            el.style.transform = `translateY(${ -80 - Math.random()*260 }px) translateX(${Math.random()*260 - 130}px) rotate(${Math.random()*720}deg)`;
+            el.style.opacity = "0";
+          });
+          setTimeout(()=>el.remove(), 1300);
+        }
+      }
+
+      // confetti (small colored squares) for epic
+      function emitConfetti(x = window.innerWidth/2, y = 120, count = 24) {
+        const colors = ["#ffdd57","#ff6b6b","#7ee7a6","#22c55e","#7dd3fc","#c084fc"];
+        for (let i=0;i<count;i++){
+          const el = document.createElement("div");
+          el.style.position = "fixed";
+          el.style.left = x + (Math.random()*160 - 80) + "px";
+          el.style.top = y + "px";
+          el.style.width = el.style.height = (6 + Math.random()*8) + "px";
+          el.style.background = colors[Math.floor(Math.random()*colors.length)];
+          el.style.opacity = "1";
+          el.style.borderRadius = "2px";
+          el.style.transform = `translateY(0) rotate(${Math.random()*360}deg)`;
+          el.style.transition = `transform ${0.9 + Math.random()}s cubic-bezier(.2,.9,.2,1), opacity 1s`;
+          particlesRoot.appendChild(el);
+          requestAnimationFrame(()=>{
+            el.style.transform = `translateY(${ -120 - Math.random()*340 }px) translateX(${Math.random()*360 - 180}px) rotate(${Math.random()*720}deg)`;
+            el.style.opacity = "0";
+          });
+          setTimeout(()=>el.remove(), 1500);
+        }
+      }
+
+      // tiny beep for epic/good/normal using WebAudio (no files)
+      function playDunkSound(style) {
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioContext();
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = style === "epic" ? "sawtooth" : "square";
+          o.frequency.value = style === "epic" ? 420 : style === "good" ? 360 : 300;
+          g.gain.setValueAtTime(0.0001, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.45);
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start();
+          o.stop(ctx.currentTime + 0.5);
+          // close context after short delay to avoid too many running contexts
+          setTimeout(()=>{ try{ctx.close()}catch(e){} }, 800);
+        } catch(e) {}
+      }
+
+      // dunk handler: animate avatar, award stars based on style
+      function handleDunk(player) {
+        const avatarEl = player === "lebron" ? lebronAvatar : mjAvatar;
+        // style probabilities
+        const t = Math.random();
+        let style = "normal";
+        if (t > 0.90) style = "epic";
+        else if (t > 0.60) style = "good";
+        // base awards
+        let award = (style === "epic") ? 3 : (style === "good") ? 2 : 1;
+        // small variable extra (12% chance) to mimic variable reward
+        if (Math.random() < 0.12) {
+          award += 2; // style bonus
+        }
+
+        // animate avatar jump
+        avatarEl.classList.remove("jumping");
+        // force reflow to restart animation
+        void avatarEl.offsetWidth;
+        avatarEl.classList.add("jumping");
+
+        // play sound
+        playDunkSound(style);
+
+        // particle feedback
+        const rect = avatarEl.getBoundingClientRect();
+        const cx = rect.left + rect.width/2;
+        const cy = rect.top + rect.height/2;
+        emitStars(cx, cy, Math.min(12, 4 + award*2));
+        if (style === "epic") emitConfetti(cx, cy, 18);
+
+        // award stars
+        stars += award;
+        render();
+        showToast((style === "epic" ? "EPIC! " : style === "good" ? "Nice! " : "") + "+" + award + "⭐");
+
+        // flip turn
+        turn = (player === "lebron") ? "mj" : "lebron";
+        render();
+      }
+
+      // wire buttons
+      lebronDunkBtn.addEventListener("click", ()=> { if (turn==="lebron") handleDunk("lebron"); });
+      mjDunkBtn.addEventListener("click", ()=> { if (turn==="mj") handleDunk("mj"); });
+
+      buyStarsBtn.addEventListener("click", ()=> {
+        window.open(STRIPE_LINKS.buyStarPack, "_blank");
+      });
+      buySkinsBtn.addEventListener("click", ()=> {
+        window.open(STRIPE_LINKS.buyProSkins, "_blank");
+      });
+
+      // keyboard friendly: space to dunk if it's your turn
+      window.addEventListener("keydown", (e)=>{
+        if (e.code === "Space") {
+          if (turn === "lebron") lebronDunkBtn.click();
+          else mjDunkBtn.click();
+        }
+      });
+
+      // initial render
+      render();
+
+      // accessibility hint: announce star count changes
+      let lastStars = stars;
+      setInterval(()=>{
+        if (stars !== lastStars) {
+          lastStars = stars;
+          starCounterEl.setAttribute("aria-live", "polite");
+        }
+      }, 1000);
+
+      // friendly note about replacement of Stripe links
+      // (we avoid storing any secret keys in this HTML; Stripe secret keys must never go into client code)
+      console.log("TRUE GOAT loaded. Replace STRIPE_LINKS in the HTML with your Payment Link URLs to enable purchases.");
+
+      // small prompt for first-time users
+      if (!localStorage.getItem("tg_seen_welcome")) {
+        showToast("Tap Dunk to start! (Spacebar works on keyboard)");
+        localStorage.setItem("tg_seen_welcome","1");
+      }
+    })();
+  </script>
+</body>
+</html>
